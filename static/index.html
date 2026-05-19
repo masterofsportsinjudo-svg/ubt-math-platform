@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ҰБТ Математика Платформасы</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        window.MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] } };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        .correct-answer { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #166534 !important; }
+        .wrong-answer { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #991b1b !important; }
+        .disabled-btn { opacity: 0.7; cursor: not-allowed; pointer-events: none; }
+        .nav-active { border-bottom: 4px solid #4f46e5; color: #4f46e5; font-weight: bold; }
+        .section-container { display: none; }
+        .section-active { display: block; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex items-center justify-center p-4 md:p-8">
+
+    <div id="auth-view" class="w-full max-w-md bg-white rounded-3xl shadow-xl p-8 border border-slate-100 hidden">
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-extrabold text-indigo-600 tracking-wide mb-2">ҰБТ PRO</h1>
+            <p id="auth-subtitle" class="text-slate-500">Платформаға кіру</p>
+        </div>
+        
+        <div id="auth-error" class="hidden bg-red-100 text-red-600 p-3 rounded-lg text-sm mb-4 text-center font-semibold"></div>
+
+        <div id="login-form" class="space-y-4">
+            <input type="text" id="login-username" placeholder="Логин (Username)" class="w-full p-4 border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-500 bg-slate-50">
+            <input type="password" id="login-password" placeholder="Құпия сөз" class="w-full p-4 border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-500 bg-slate-50">
+            <button onclick="loginUser()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 rounded-xl transition shadow-md">Кіру</button>
+            <p class="text-center text-sm text-slate-500 mt-4">Аккаунтыңыз жоқ па? <button onclick="toggleAuth('register')" class="text-indigo-600 font-bold hover:underline">Тіркелу</button></p>
+        </div>
+
+        <div id="register-form" class="space-y-4 hidden">
+            <input type="text" id="reg-username" placeholder="Логин (Username)" class="w-full p-4 border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-500 bg-slate-50">
+            <input type="email" id="reg-email" placeholder="E-mail поштаңыз" class="w-full p-4 border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-500 bg-slate-50">
+            <input type="password" id="reg-password" placeholder="Құпия сөз" class="w-full p-4 border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-500 bg-slate-50">
+            <button onclick="registerUser()" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-4 rounded-xl transition shadow-md">Тіркелу</button>
+            <p class="text-center text-sm text-slate-500 mt-4">Аккаунтыңыз бар ма? <button onclick="toggleAuth('login')" class="text-indigo-600 font-bold hover:underline">Кіру</button></p>
+        </div>
+    </div>
+
+    <div id="app-view" class="w-full max-w-4xl bg-white rounded-3xl shadow-xl overflow-hidden border border-slate-100 hidden self-start">
+        
+        <div class="bg-indigo-600 px-6 pt-8 pb-4 text-center relative">
+            <h1 class="text-3xl font-extrabold text-white tracking-wide">ҰБТ МАТЕМАТИКА</h1>
+            <p class="text-indigo-200 mt-2 text-sm">PRO нұсқасы</p>
+            <button onclick="logoutUser()" class="absolute top-6 right-6 bg-indigo-800 hover:bg-red-500 px-4 py-2 rounded-xl text-white text-sm font-bold shadow-inner transition-colors">Шығу</button>
+        </div>
+        
+        <div class="flex flex-wrap justify-around items-center border-b border-slate-200 bg-white">
+            <button onclick="switchTab('tests')" id="nav-tests" class="nav-active flex-1 py-4 text-slate-500 hover:text-indigo-600 transition-colors font-medium text-sm sm:text-base">📚 Тесттер</button>
+            <button onclick="switchTab('profile')" id="nav-profile" class="flex-1 py-4 text-slate-500 hover:text-indigo-600 transition-colors font-medium text-sm sm:text-base">👤 Профиль</button>
+            <button onclick="switchTab('leaderboard')" id="nav-leaderboard" class="flex-1 py-4 text-slate-500 hover:text-indigo-600 transition-colors font-medium text-sm sm:text-base">🏆 Рейтинг</button>
+            <button onclick="switchTab('formulas')" id="nav-formulas" class="flex-1 py-4 text-slate-500 hover:text-indigo-600 transition-colors font-medium text-sm sm:text-base">🧮 Формула</button>
+            <button onclick="switchTab('admin')" id="nav-admin" class="flex-1 py-4 text-slate-500 hover:text-indigo-600 transition-colors font-medium text-sm sm:text-base">⚙️ Админ</button>
+        </div>
+
+        <div id="sec-tests" class="section-container section-active p-8">
+            <div id="dashboard-container" class="space-y-6">
+                <h2 class="text-2xl font-bold text-slate-800 text-center mb-8">Нұсқалар тізімі</h2>
+                <div id="variant-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+
+            <div id="quiz-wrapper" class="hidden">
+                <div class="flex justify-between items-center mb-4 bg-indigo-50 p-4 rounded-xl">
+                    <span class="font-bold text-indigo-800">Ағымдағы ұпай: <span id="user-score" class="text-xl">0</span></span>
+                    <button onclick="endTest()" class="text-sm font-semibold text-slate-500 hover:text-red-500">Аяқтау ✖</button>
+                </div>
+                <div id="quiz-container" class="space-y-6"></div>
+                <div id="feedback-container" class="mt-6 hidden flex justify-between items-center">
+                    <div id="feedback-message" class="text-lg font-bold"></div>
+                    <button id="next-btn" onclick="nextQuestion()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-6 rounded-xl transition duration-200">Келесі ➔</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="sec-profile" class="section-container p-8">
+            <h2 class="text-2xl font-bold text-slate-800 text-center mb-8">Жеке кабинет</h2>
+            <div id="profile-content" class="text-center space-y-6"></div>
+        </div>
+
+        <div id="sec-leaderboard" class="section-container p-8">
+            <h2 class="text-2xl font-bold text-slate-800 text-center mb-8">Көшбасшылар (Топ-10)</h2>
+            <div class="bg-slate-50 rounded-2xl overflow-hidden border border-slate-100">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-indigo-100 text-indigo-800">
+                            <th class="p-4 font-bold">№</th>
+                            <th class="p-4 font-bold">Оқушы</th>
+                            <th class="p-4 font-bold text-right">Ұпайы</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaderboard-content" class="divide-y divide-slate-200"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="sec-formulas" class="section-container p-8">
+            <h2 class="text-2xl font-bold text-slate-800 text-center mb-8">Маңызды Формулалар</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="p-5 border border-slate-200 rounded-xl bg-slate-50">
+                    <h3 class="font-bold text-indigo-600 mb-3">Қысқаша көбейту</h3>
+                    <p class="mb-2">$(a+b)^2 = a^2 + 2ab + b^2$</p>
+                    <p class="mb-2">$(a-b)^2 = a^2 - 2ab + b^2$</p>
+                    <p class="mb-2">$a^2 - b^2 = (a-b)(a+b)$</p>
+                </div>
+                <div class="p-5 border border-slate-200 rounded-xl bg-slate-50">
+                    <h3 class="font-bold text-indigo-600 mb-3">Логарифм қасиеттері</h3>
+                    <p class="mb-2">$\log_a(x \cdot y) = \log_a x + \log_a y$</p>
+                    <p class="mb-2">$\log_a(\frac{x}{y}) = \log_a x - \log_a y$</p>
+                    <p class="mb-2">$\log_a(x^p) = p \cdot \log_a x$</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="sec-admin" class="section-container p-8">
+            <h2 class="text-2xl font-bold text-slate-800 text-center mb-8">Сұрақ қосу (Админ)</h2>
+            <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200 space-y-4">
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1">Тақырып / Нұсқа атауы</label>
+                    <input type="text" id="admin-topic" placeholder="Мысалы: 1-нұсқа | Тригонометрия" class="w-full p-3 rounded-lg border border-slate-300">
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1">Сұрақ мәтіні (LaTeX қолдануға болады)</label>
+                    <textarea id="admin-question" rows="3" placeholder="Сұрақты жазыңыз..." class="w-full p-3 rounded-lg border border-slate-300"></textarea>
+                </div>
+                
+                <label class="block text-sm font-bold text-slate-700 mt-4 mb-2">Жауап нұсқалары (Дұрыс жауапты белгілеңіз)</label>
+                <div class="space-y-3">
+                    <div class="flex items-center space-x-3">
+                        <input type="radio" name="correct_ans" value="0" class="w-5 h-5 text-indigo-600" checked>
+                        <input type="text" id="admin-a1" placeholder="А нұсқасы" class="flex-1 p-3 rounded-lg border border-slate-300">
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        <input type="radio" name="correct_ans" value="1" class="w-5 h-5 text-indigo-600">
+                        <input type="text" id="admin-a2" placeholder="В нұсқасы" class="flex-1 p-3 rounded-lg border border-slate-300">
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        <input type="radio" name="correct_ans" value="2" class="w-5 h-5 text-indigo-600">
+                        <input type="text" id="admin-a3" placeholder="С нұсқасы" class="flex-1 p-3 rounded-lg border border-slate-300">
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        <input type="radio" name="correct_ans" value="3" class="w-5 h-5 text-indigo-600">
+                        <input type="text" id="admin-a4" placeholder="D нұсқасы" class="flex-1 p-3 rounded-lg border border-slate-300">
+                    </div>
+                </div>
+                
+                <button onclick="addQuestion()" class="w-full mt-6 bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-xl transition shadow">Базаға сақтау</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        let currentUserId = localStorage.getItem('user_id');
+        let allQuestions = [];
+        let variantQuestions = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+
+        // --- БАСТАПҚЫ ТЕКСЕРУ ---
+        document.addEventListener('DOMContentLoaded', () => {
+            if (currentUserId) {
+                document.getElementById('auth-view').classList.add('hidden');
+                document.getElementById('app-view').classList.remove('hidden');
+                document.body.classList.remove('items-center');
+                loadQuestions();
+            } else {
+                document.getElementById('auth-view').classList.remove('hidden');
+                document.getElementById('app-view').classList.add('hidden');
+                document.body.classList.add('items-center');
+            }
+        });
+
+        // --- АВТОРИЗАЦИЯ ЛОГИКАСЫ ---
+        function toggleAuth(type) {
+            document.getElementById('auth-error').classList.add('hidden');
+            if(type === 'register') {
+                document.getElementById('login-form').classList.add('hidden');
+                document.getElementById('register-form').classList.remove('hidden');
+                document.getElementById('auth-subtitle').innerText = "Жаңа аккаунт ашу";
+            } else {
+                document.getElementById('register-form').classList.add('hidden');
+                document.getElementById('login-form').classList.remove('hidden');
+                document.getElementById('auth-subtitle').innerText = "Платформаға кіру";
+            }
+        }
+
+        async function loginUser() {
+            const u = document.getElementById('login-username').value;
+            const p = document.getElementById('login-password').value;
+            try {
+                const res = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({username: u, password: p})
+                });
+                const data = await res.json();
+                if(res.ok) {
+                    localStorage.setItem('user_id', data.user_id);
+                    window.location.reload();
+                } else {
+                    showAuthError(data.detail || "Қателік орын алды");
+                }
+            } catch(e) { showAuthError("Сервермен байланыс жоқ"); }
+        }
+
+        async function registerUser() {
+            const u = document.getElementById('reg-username').value;
+            const e = document.getElementById('reg-email').value;
+            const p = document.getElementById('reg-password').value;
+            try {
+                const res = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({username: u, email: e, password: p})
+                });
+                const data = await res.json();
+                if(res.ok) {
+                    alert("Сәтті тіркелдіңіз! Енді логинмен кіріңіз.");
+                    toggleAuth('login');
+                } else {
+                    showAuthError(data.detail || "Қателік орын алды");
+                }
+            } catch(err) { showAuthError("Сервермен байланыс жоқ"); }
+        }
+
+        function logoutUser() {
+            localStorage.removeItem('user_id');
+            window.location.reload();
+        }
+
+        function showAuthError(msg) {
+            const errDiv = document.getElementById('auth-error');
+            errDiv.innerText = msg;
+            errDiv.classList.remove('hidden');
+        }
+
+        // --- НАВИГАЦИЯ ---
+        function switchTab(tabId) {
+            document.querySelectorAll('.section-container').forEach(el => el.classList.remove('section-active'));
+            document.getElementById(`sec-${tabId}`).classList.add('section-active');
+            document.querySelectorAll('button[id^="nav-"]').forEach(el => el.classList.remove('nav-active'));
+            document.getElementById(`nav-${tabId}`).classList.add('nav-active');
+
+            if(tabId === 'profile') loadProfile();
+            if(tabId === 'leaderboard') loadLeaderboard();
+            MathJax.typesetPromise();
+        }
+
+        // --- АДМИН ПАНЕЛЬ ЛОГИКАСЫ ---
+        async function addQuestion() {
+            const topic = document.getElementById('admin-topic').value;
+            const qText = document.getElementById('admin-question').value;
+            const a1 = document.getElementById('admin-a1').value;
+            const a2 = document.getElementById('admin-a2').value;
+            const a3 = document.getElementById('admin-a3').value;
+            const a4 = document.getElementById('admin-a4').value;
+            
+            const correctIndex = parseInt(document.querySelector('input[name="correct_ans"]:checked').value);
+            
+            if(!topic || !qText || !a1 || !a2 || !a3 || !a4) {
+                alert("Барлық орындарды толтырыңыз!");
+                return;
+            }
+
+            const payload = {
+                topic: topic,
+                content_text: qText,
+                answers: [
+                    { answer_text: a1, is_correct: correctIndex === 0 },
+                    { answer_text: a2, is_correct: correctIndex === 1 },
+                    { answer_text: a3, is_correct: correctIndex === 2 },
+                    { answer_text: a4, is_correct: correctIndex === 3 }
+                ]
+            };
+
+            try {
+                const res = await fetch('/api/questions', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(payload)
+                });
+                if(res.ok) {
+                    alert("Сұрақ базаға сәтті қосылды! ✅");
+                    document.getElementById('admin-question').value = "";
+                    document.getElementById('admin-a1').value = "";
+                    document.getElementById('admin-a2').value = "";
+                    document.getElementById('admin-a3').value = "";
+                    document.getElementById('admin-a4').value = "";
+                    loadQuestions(); // Тізімді жаңарту
+                } else {
+                    alert("Қателік шықты. Сервер терезесін тексеріңіз.");
+                }
+            } catch(e) {
+                alert("Серверге қосыла алмады.");
+            }
+        }
+
+        // --- ҚАЛҒАН ФУНКЦИЯЛАР (Деректерді жүктеу, тест тапсыру) ---
+        async function loadQuestions() {
+            try {
+                const response = await fetch('/api/questions');
+                allQuestions = await response.json();
+                renderDashboard();
+            } catch (error) { console.error(error); }
+        }
+
+        function renderDashboard() {
+            const variantList = document.getElementById('variant-list');
+            variantList.innerHTML = '';
+            const variantsMap = new Map();
+            allQuestions.forEach(q => {
+                let variantName = q.topic.includes('|') ? q.topic.split('|')[0].trim() : q.topic;
+                if (!variantsMap.has(variantName)) variantsMap.set(variantName, []);
+                variantsMap.get(variantName).push(q);
+            });
+            if(variantsMap.size === 0) { variantList.innerHTML = `<p class="text-slate-500 col-span-2 text-center">Әзірге тесттер жоқ.</p>`; return; }
+            variantsMap.forEach((questions, variantName) => {
+                const btn = document.createElement('button');
+                btn.className = "flex flex-col items-center justify-center p-6 bg-white border-2 border-slate-100 rounded-2xl shadow-sm hover:border-indigo-400 hover:shadow-md transition-all cursor-pointer";
+                btn.onclick = () => startVariant(questions, variantName);
+                btn.innerHTML = `<span class="text-4xl mb-3">📄</span><h3 class="text-xl font-bold text-slate-800">${variantName}</h3><p class="text-sm font-medium text-slate-400 mt-1">${questions.length} сұрақ</p>`;
+                variantList.appendChild(btn);
+            });
+        }
+
+        function startVariant(questions, variantName) {
+            variantQuestions = questions;
+            currentQuestionIndex = 0;
+            score = 0;
+            document.getElementById('user-score').innerText = score;
+            document.getElementById('dashboard-container').classList.add('hidden');
+            document.getElementById('quiz-wrapper').classList.remove('hidden');
+            displayQuestion(variantQuestions[currentQuestionIndex]);
+        }
+
+        function endTest() {
+            document.getElementById('dashboard-container').classList.remove('hidden');
+            document.getElementById('quiz-wrapper').classList.add('hidden');
+        }
+
+        function displayQuestion(q) {
+            const container = document.getElementById('quiz-container');
+            document.getElementById('feedback-container').classList.add('hidden');
+            let answersHtml = q.answers.map(ans => `
+                <button id="ans-${ans.id}" onclick="submitAnswer('${q.id}', '${ans.id}')" class="answer-btn w-full text-left p-5 border-2 border-slate-100 rounded-2xl hover:bg-indigo-50 hover:border-indigo-400 transition-all font-medium text-slate-700">
+                    ${ans.answer_text}
+                </button>
+            `).join('');
+            container.innerHTML = `
+                <h2 class="text-2xl font-semibold mb-6 leading-relaxed text-slate-800">${q.content_text}</h2>
+                <div class="space-y-4">${answersHtml}</div>
+                <div class="mt-4 text-right text-sm text-slate-400 font-semibold">Сұрақ: ${currentQuestionIndex + 1} / ${variantQuestions.length}</div>
+            `;
+            MathJax.typesetPromise();
+        }
+
+        async function submitAnswer(questionId, answerId) {
+            document.querySelectorAll('.answer-btn').forEach(btn => btn.classList.add('disabled-btn'));
+            try {
+                const response = await fetch('/api/submit', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_id: currentUserId, question_id: questionId, answer_id: answerId }) // ЕНДІ ШЫНАЙЫ USER_ID ҚОЛДАНЫЛАДЫ
+                });
+                const result = await response.json();
+                const clickedBtn = document.getElementById(`ans-${answerId}`);
+                const feedbackMsg = document.getElementById('feedback-message');
+                const nextBtn = document.getElementById('next-btn');
+                document.getElementById('feedback-container').classList.remove('hidden');
+                
+                if(result.is_correct) {
+                    clickedBtn.classList.add('correct-answer');
+                    feedbackMsg.innerHTML = "🎉 Дұрыс! +10";
+                    feedbackMsg.className = "text-lg font-bold text-green-600";
+                    score += 10;
+                    document.getElementById('user-score').innerText = score;
+                } else {
+                    clickedBtn.classList.add('wrong-answer');
+                    feedbackMsg.innerHTML = "❌ Қате";
+                    feedbackMsg.className = "text-lg font-bold text-red-600";
+                    if(result.correct_answer_id) {
+                        const correctBtn = document.getElementById(`ans-${result.correct_answer_id}`);
+                        if(correctBtn) correctBtn.classList.add('correct-answer');
+                    }
+                }
+                if(currentQuestionIndex < variantQuestions.length - 1) {
+                    nextBtn.innerText = "Келесі ➔";
+                    nextBtn.onclick = nextQuestion;
+                } else {
+                    nextBtn.innerText = "Нәтиже";
+                    nextBtn.onclick = endTest;
+                }
+            } catch (error) { console.error(error); }
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            displayQuestion(variantQuestions[currentQuestionIndex]);
+        }
+
+        async function loadProfile() {
+            try {
+                const response = await fetch(`/api/profile/${currentUserId}`); // ШЫНАЙЫ USER_ID
+                const data = await response.json();
+                document.getElementById('profile-content').innerHTML = `
+                    <div class="inline-flex items-center justify-center w-24 h-24 bg-indigo-100 text-indigo-600 rounded-full text-4xl mb-4 font-bold">
+                        ${data.username.charAt(0).toUpperCase()}
+                    </div>
+                    <h3 class="text-2xl font-bold text-slate-800">${data.username}</h3>
+                    <p class="text-slate-500 mb-6">${data.email}</p>
+                    <div class="grid grid-cols-2 gap-4 max-w-sm mx-auto">
+                        <div class="bg-indigo-50 p-4 rounded-2xl border border-indigo-100">
+                            <p class="text-sm text-slate-500 font-semibold uppercase">Жалпы ұпай</p>
+                            <p class="text-3xl font-extrabold text-indigo-600">${data.total_points}</p>
+                        </div>
+                        <div class="bg-green-50 p-4 rounded-2xl border border-green-100">
+                            <p class="text-sm text-slate-500 font-semibold uppercase">Үздік серия</p>
+                            <p class="text-3xl font-extrabold text-green-600">${data.max_streak} 🔥</p>
+                        </div>
+                    </div>
+                `;
+            } catch (error) { console.error(error); }
+        }
+
+        async function loadLeaderboard() {
+            try {
+                const response = await fetch('/api/leaderboard');
+                const data = await response.json();
+                let html = '';
+                data.forEach((user, index) => {
+                    let medal = index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : `${index + 1}.`;
+                    html += `
+                        <tr class="hover:bg-slate-50 transition-colors">
+                            <td class="p-4 border-t font-bold text-slate-500">${medal}</td>
+                            <td class="p-4 border-t font-bold text-slate-800">${user.username}</td>
+                            <td class="p-4 border-t font-bold text-indigo-600 text-right">${user.total_points}</td>
+                        </tr>
+                    `;
+                });
+                document.getElementById('leaderboard-content').innerHTML = html || `<tr><td colspan="3" class="text-center p-4 text-slate-500">Әзірге бос</td></tr>`;
+            } catch (error) { console.error(error); }
+        }
+    </script>
+</body>
+</html>
